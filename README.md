@@ -1,21 +1,33 @@
 # Flower shop sales in SQLite
 
-Which orders count as revenue? The [sales queries](sqlite/select_examples.sql) join orders to sales and group revenue by shop and day. A pending order worth 20 stays out of the total.
+I designed a nine-table database for a fictional flower shop as part of my database course. My original design used MySQL. This repository contains the SQLite version I tested.
 
-| Shop | Completed sales | Revenue |
-|---|---:|---:|
-| Flower Heaven | 1 | 50 |
-| Petals & Stems | 1 | 90 |
+## Which orders count as sales?
 
-## Reproduce the report
+Two completed orders contribute 140 units in total. An order worth 20 is still pending. I join each sale to its order by ID and check the order status before adding up revenue.
 
-Run with Python 3.13 and its standard library.
+~~~sql
+SELECT o.order_id, o.total_amount
+FROM Sale AS s
+JOIN CustomerOrder AS o ON o.order_id = s.order_id
+WHERE o.status = 'completed'
+ORDER BY o.order_id;
+~~~
 
-```sh
+| Order | Shop | Amount |
+|---|---|---:|
+| 1 | Flower Heaven | 50 |
+| 3 | Petals & Stems | 90 |
+
+The [report queries](sqlite/select_examples.sql) group sales by shop and day. The example uses current bouquet prices and assumes no discounts.
+
+## Run with Python 3.13
+
+Only the Python standard library is needed.
+
+~~~sh
 python run.py
 python -m unittest -v
-```
+~~~
 
-The runner builds nine tables from [the schema](sqlite/create_schema.sql) and [fictional records](sqlite/insert_data.sql), checks keys and line totals, then writes `outputs/flower_shop.db` and `outputs/report.json`. The three orders illustrate the accounting rule. Amounts use arbitrary units and current bouquet prices.
-
-Ruslan Sadyrbekov designed the original MySQL coursework database. This SQLite adaptation, corrected sample totals, checks and tests were developed with Codex assistance. Only SQLite was tested here.
+The script loads the [schema](sqlite/create_schema.sql) and [fictional records](sqlite/insert_data.sql), checks keys and line totals, then writes `outputs/flower_shop.db` and `outputs/report.json`.
